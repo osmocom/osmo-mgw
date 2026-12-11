@@ -156,13 +156,13 @@ static int pt_from_sdp(void *ctx, struct sdp_rtp_map *codecs,
 		goto exit;
 
 	while (1) {
-		/* Do not allow excessive payload types */
-		if (count > codecs_len)
-			goto error;
-
 		pt_str = strtok(NULL, " ");
 		if (!pt_str)
 			break;
+
+		/* Do not allow excessive payload types */
+		if (count == codecs_len)
+			goto error;
 
 		errno = 0;
 		pt = strtoul(pt_str, &pt_end, 0);
