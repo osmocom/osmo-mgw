@@ -383,6 +383,10 @@ int mgcp_parse_sdp_data(struct mgcp_parse_data *p)
 			}
 
 			if (strncmp("a=fmtp:", line, 6) == 0) {
+				if (fmtp_used == ARRAY_SIZE(fmtp_params)) {
+					LOGP(DLMGCP, LOGL_NOTICE, "Rx Too many fmtp\n");
+					goto ret_free_err;
+				}
 				rc = fmtp_from_sdp(tmp_ctx, &fmtp_params[fmtp_used], line);
 				if (rc >= 0)
 					fmtp_used++;
@@ -400,10 +404,8 @@ int mgcp_parse_sdp_data(struct mgcp_parse_data *p)
 				codecs_used = rc;
 			break;
 		case 'c':
-			if (audio_ip_from_sdp(&sdp->rem_addr, line) < 0) {
-				talloc_free(tmp_ctx);
-				return -1;
-			}
+			if (audio_ip_from_sdp(&sdp->rem_addr, line) < 0)
+				goto ret_free_err;
 			break;
 		default:
 			LOGP(DLMGCP, LOGL_NOTICE,
@@ -427,8 +429,6 @@ int mgcp_parse_sdp_data(struct mgcp_parse_data *p)
 			LOGP(DLMGCP, LOGL_NOTICE, "%s: failed to add codec\n", p->epname);
 	}
 
-	talloc_free(tmp_ctx);
-
 	LOGP(DLMGCP, LOGL_NOTICE,
 	     "%s: Got media info via SDP: port:%d, addr:%s, duration:%d, payload-types:",
 	     p->epname, sdp->rtp_port, osmo_sockaddr_ntop(&sdp->rem_addr.u.sa, ipbuf), sdp->ptime);
@@ -442,7 +442,12 @@ int mgcp_parse_sdp_data(struct mgcp_parse_data *p)
 	}
 	LOGPC(DLMGCP, LOGL_NOTICE, "\n");
 
+	talloc_free(tmp_ctx);
 	return 0;
+
+ret_free_err:
+	talloc_free(tmp_ctx);
+	return -1;
 }
 
 
