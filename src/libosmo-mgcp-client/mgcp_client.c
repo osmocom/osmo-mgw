@@ -922,7 +922,7 @@ struct mgcp_client *mgcp_client_init(void *ctx,
 
 	INIT_LLIST_HEAD(&mgcp->responses_pending);
 
-	mgcp->next_trans_id = 1;
+	mgcp->next_trans_id = MGCP_TRANS_ID_MIN_VAL;
 
 	mgcp->actual.local_addr = conf->local_addr ? conf->local_addr :
 		MGCP_CLIENT_LOCAL_ADDR_DEFAULT;
@@ -1273,10 +1273,13 @@ int mgcp_client_cancel(struct mgcp_client *mgcp, mgcp_trans_id_t trans_id)
 
 static mgcp_trans_id_t mgcp_client_next_trans_id(struct mgcp_client *mgcp)
 {
-	/* avoid zero trans_id to distinguish from unset trans_id */
-	if (!mgcp->next_trans_id)
-		mgcp->next_trans_id ++;
-	return mgcp->next_trans_id ++;
+	/* RFC 3435 3.2.1.2: Valid Transaction identifier range: [1..999999999] */
+	mgcp_trans_id_t trans_id = mgcp->next_trans_id;
+	if (OSMO_UNLIKELY(mgcp->next_trans_id == MGCP_TRANS_ID_MAX_VAL))
+		mgcp->next_trans_id = MGCP_TRANS_ID_MIN_VAL;
+	else
+		mgcp->next_trans_id++;
+	return trans_id;
 }
 
 #define MGCP_CRCX_MANDATORY (MGCP_MSG_PRESENCE_ENDPOINT | \
