@@ -265,6 +265,11 @@ static int mgcp_response_parse_head(struct mgcp_response *r, struct msgb *msg)
 		   &comment_pos) != 2)
 		goto response_parse_failure;
 
+	/* RFC 3435 3.2.1.2 Transaction Identifier: Validate range */
+	if (r->head.trans_id < MGCP_TRANS_ID_MIN_VAL ||
+	    r->head.trans_id > MGCP_TRANS_ID_MAX_VAL)
+		goto response_parse_failure;
+
 	osmo_strlcpy(r->head.comment, r->body + comment_pos, sizeof(r->head.comment));
 	end = strchr(r->head.comment, '\r');
 	if (!end)
