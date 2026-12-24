@@ -90,7 +90,7 @@ struct mgcp_parse_data {
 	char *save;
 	/* MGCP Header: */
 	char *epname;
-	char *trans;
+	char *trans; /* RFC 3435 3.2.1.2 Transaction Identifiers */
 	struct mgcp_parse_hdr_pars hpars;
 	/* MGCP Body: */
 	struct mgcp_parse_sdp sdp;

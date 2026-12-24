@@ -298,6 +298,9 @@ static void test_strline(void)
 #define SHORT4	"CRCX 1 1@mgw MGCP"
 #define SHORT5	"CRCX 1 1@mgw MGCP 1.0"
 
+#define TRANS_ID_INVALID_0	"CRCX 0 1@mgw MGCP"
+#define TRANS_ID_INVALID_TOOBIG	"CRCX 1000000000 1@mgw MGCP"
+
 #define CRCX \
 	"CRCX 2 1@mgw MGCP 1.0\r\n" \
 	"m: recvonly\r\n" \
@@ -707,6 +710,8 @@ static const struct mgcp_test tests[] = {
 	{"SHORT2", SHORT2, SHORT2_RET},
 	{"SHORT3", SHORT3, SHORT2_RET},
 	{"SHORT4", SHORT4, SHORT2_RET},
+	{"TRANS_ID_INVALID_0", TRANS_ID_INVALID_0, SHORT2_RET},
+	{"TRANS_ID_INVALID_TOOBIG", TRANS_ID_INVALID_TOOBIG, SHORT2_RET},
 	{"RQNT1", RQNT, RQNT1_RET},
 	{"RQNT2", RQNT2, RQNT2_RET},
 	{"DLCX", DLCX, DLCX_RET, PTYPE_IGNORE},

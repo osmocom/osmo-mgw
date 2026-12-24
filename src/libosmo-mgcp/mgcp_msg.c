@@ -301,6 +301,7 @@ int mgcp_parse_header(struct mgcp_parse_data *pdata, char *data)
 {
 	int i = 0;
 	char *elem, *save = NULL;
+	int64_t trans_unused;
 
 	/*! This function will parse the header part of the received
 	 *  MGCP message. The parsing results are stored in pdata. */
@@ -311,6 +312,14 @@ int mgcp_parse_header(struct mgcp_parse_data *pdata, char *data)
 	     elem = strtok_r(NULL, " ", &save)) {
 		switch (i) {
 		case 0:
+			if (osmo_str_to_int64(&trans_unused, elem, 10,
+					      MGCP_TRANS_ID_MIN_VAL,
+					      MGCP_TRANS_ID_MAX_VAL) != 0) {
+				LOG_MGCP_PDATA(pdata, LOGL_ERROR,
+					       "MGCP header parsing error: Invalid Transaction Identifier %s\n",
+					       elem);
+				return -510;
+			}
 			pdata->trans = elem;
 			break;
 		case 1:

@@ -123,4 +123,8 @@ static inline int mgcp_msg_terminate_nul(struct msgb *msg)
  * side ID string, including the terminating NUL. */
 #define MGCP_SIDE_ID_MAXLEN 16
 
+/* RFC 3435 3.2.1.2 Transaction Identifiers */
+#define MGCP_TRANS_ID_MIN_VAL 1
+#define MGCP_TRANS_ID_MAX_VAL 999999999
+
 #endif

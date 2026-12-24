@@ -374,6 +374,28 @@ Response matches our expectations.
 (response does not contain a connection id)
 
 ================================================
+Testing TRANS_ID_INVALID_0
+creating message from statically defined input:
+---------8<---------
+CRCX 0 1@mgw MGCP
+---------8<---------
+checking response:
+using message as statically defined for comparison
+Response matches our expectations.
+(response does not contain a connection id)
+
+================================================
+Testing TRANS_ID_INVALID_TOOBIG
+creating message from statically defined input:
+---------8<---------
+CRCX 1000000000 1@mgw MGCP
+---------8<---------
+checking response:
+using message as statically defined for comparison
+Response matches our expectations.
+(response does not contain a connection id)
+
+================================================
 Testing RQNT1
 creating message from statically defined input:
 ---------8<---------
