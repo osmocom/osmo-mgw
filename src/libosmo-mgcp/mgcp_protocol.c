@@ -134,10 +134,18 @@ static struct msgb *create_resp(void *msgctx, struct mgcp_endpoint *endp, int co
 	if (!res)
 		return NULL;
 
-	len = snprintf((char *)res->data, 2048, "%d %s%s%s\r\n%s",
+	len = snprintf((char *)msgb_data(res), msgb_tailroom(res), "%d %s%s%s\r\n%s",
 		       code, trans, txt, param ? param : "", sdp ? sdp : "");
 	if (len < 0) {
 		LOGPENDP(endp, DLMGCP, LOGL_ERROR, "Failed to sprintf MGCP response.\n");
+		msgb_free(res);
+		return NULL;
+	}
+	if (len >= msgb_tailroom(res)) {
+		/* More space is needed to fit data + trailing null terminator. */
+		LOGPENDP(endp, DLMGCP, LOGL_ERROR,
+			 "Failed to sprintf MGCP response (msgb too small %u > %u).\n",
+			 len + 1, msgb_tailroom(res));
 		msgb_free(res);
 		return NULL;
 	}
